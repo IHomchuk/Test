@@ -42,11 +42,11 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
       const title = document.getElementById('goTitle')!;
       const msg = document.getElementById('goMsg')!;
       if (payload.data.winner === engine.playerId) {
-        title.textContent = 'Победа!';
-        msg.textContent = 'Вы уничтожили вражеский танк.';
+        title.textContent = 'You win';
+        msg.textContent = 'You destroyed the enemy tank.';
       } else {
-        title.textContent = 'Поражение';
-        msg.textContent = 'Враг уничтожил ваш танк.';
+        title.textContent = 'You Lose';
+        msg.textContent = 'The enemy destroyed your tank.';
       }
     }
   });

@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Room = exports.RoomManager = void 0;
+const socketHandler_1 = require("../network/socketHandler");
 const TANK_SIZE = 28;
 const BULLET_SPEED = 6;
 const BULLET_TTL = 60;
@@ -212,7 +213,7 @@ class Room {
                 if (!tank.alive || tank.id === bullet.ownerId)
                     continue;
                 const dist = Math.hypot(bullet.x - tank.x, bullet.y - tank.y);
-                if (dist < TANK_SIZE / 2 + 6) {
+                if (dist < TANK_SIZE) {
                     tank.hp -= 34;
                     this.bullets.delete(bullet.id);
                     this.broadcastEvent('hit', { tankId: tank.id, damage: 34 });
@@ -252,7 +253,9 @@ class Room {
         return false;
     }
     broadcastEvent(type, data) {
-        globalThis.__io?.to(this.roomId).emit('event', { type, data });
+        const io = (0, socketHandler_1.getIO)();
+        if (io)
+            io.to(this.roomId).emit('event', { type, data });
     }
     getState() {
         return {

@@ -1,4 +1,5 @@
 import { GameState, TankState, BulletState, Cell, CellType } from '../protocol';
+import { getIO } from '../network/socketHandler';
 
 const TANK_SIZE = 28;
 const BULLET_SPEED = 6;
@@ -227,7 +228,7 @@ export class Room {
       for (const tank of tanks) {
         if (!tank.alive || tank.id === bullet.ownerId) continue;
         const dist = Math.hypot(bullet.x - tank.x, bullet.y - tank.y);
-        if (dist < TANK_SIZE / 2 + 6) {
+        if (dist < TANK_SIZE) {
           tank.hp -= 34;
           this.bullets.delete(bullet.id);
           this.broadcastEvent('hit', { tankId: tank.id, damage: 34 });
@@ -265,7 +266,8 @@ export class Room {
   }
 
   private broadcastEvent(type: string, data: any) {
-    (globalThis as any).__io?.to(this.roomId).emit('event', { type, data });
+    const io = getIO();
+    if (io) io.to(this.roomId).emit('event', { type, data });
   }
 
   getState(): GameState {

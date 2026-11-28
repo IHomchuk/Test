@@ -29,9 +29,10 @@ function startGameLoop() {
 
 document.getElementById('btnCreate')!.addEventListener('click', () => {
   const nick = (document.getElementById('nick') as HTMLInputElement).value.trim() || 'Игрок';
-  const roomId = (document.getElementById('roomId') as HTMLInputElement).value.trim() || `room_${Math.random().toString(36).slice(2, 6)}`;
+  const roomId = `room_${Math.random().toString(36).slice(2, 6)}`;
   engine.setNickname(nick);
   engine.roomId = roomId;
+  engine.gameOver = false;
   socket.emit('join', { roomId, nickname: nick });
 });
 

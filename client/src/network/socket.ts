@@ -13,7 +13,6 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
     engine.setPlayerId(playerId);
     engine.gameOver = false;
     engine.setTanks(tanks);
-    alert(`ID кімнати: ${engine.roomId}`);
     document.getElementById('menu')!.classList.add('hidden');
     document.getElementById('lobby')!.classList.remove('hidden');
     document.getElementById('lobbyRoom')!.textContent = engine.roomId;

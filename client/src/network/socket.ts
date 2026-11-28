@@ -1,4 +1,5 @@
 import { GameEngine } from '../game/GameEngine';
+import { showGameOver } from '../ui';
 import { io, Socket } from 'socket.io-client';
 import { ServerToClientEvents, ClientToServerEvents } from '../protocol';
 
@@ -8,7 +9,9 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   }) as Socket<ServerToClientEvents, ClientToServerEvents>;
 
   socket.on('joined', (playerId, tanks) => {
+    console.log('joined', playerId);
     engine.setPlayerId(playerId);
+    engine.gameOver = false;
     engine.setTanks(tanks);
     alert(`ID кімнати: ${engine.roomId}`);
     document.getElementById('menu')!.classList.add('hidden');
@@ -21,6 +24,10 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
     engine.applyState(state);
     document.getElementById('menu')!.classList.add('hidden');
     if (state.started) {
+      if (engine.gameOver) {
+        showGameOver();
+        return;
+      }
       (document.activeElement as any)?.blur?.();
       document.getElementById('lobby')!.classList.add('hidden');
       document.getElementById('game')!.classList.remove('hidden');
@@ -35,10 +42,16 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   });
 
   socket.on('event', (payload) => {
+    console.log('event', payload);
     engine.onEvent(payload);
     if (payload.type === 'round_end') {
-      document.getElementById('game')!.classList.add('hidden');
-      document.getElementById('gameover')!.classList.remove('hidden');
+      engine.gameOver = true;
+      const game = document.getElementById('game')!;
+      const gameover = document.getElementById('gameover')!;
+      game.classList.add('hidden');
+      gameover.classList.remove('hidden');
+      game.style.display = 'none';
+      gameover.style.display = 'block';
       const title = document.getElementById('goTitle')!;
       const msg = document.getElementById('goMsg')!;
       if (payload.data.winner === engine.playerId) {

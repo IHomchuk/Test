@@ -5,6 +5,7 @@ export class GameEngine {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   playerId: string | null = null;
+  gameOver = false;
   nickname: string = '';
   roomId: string = '';
   tanks = new Map<string, Tank>();
@@ -39,7 +40,6 @@ export class GameEngine {
   }
 
   applyState(state: GameState) {
-    this.roomId = state.roomId;
     this.width = state.width;
     this.height = state.height;
     this.canvas.width = this.width;

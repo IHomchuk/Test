@@ -16,6 +16,7 @@ export class InputHandler {
 
   constructor() {
     const onKey = (code: string, value: boolean) => {
+      console.log('key', code, value);
       switch (code) {
         case 'ArrowUp': this.input.up = value; break;
         case 'ArrowDown': this.input.down = value; break;

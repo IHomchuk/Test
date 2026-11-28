@@ -21,6 +21,7 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
     engine.applyState(state);
     document.getElementById('menu')!.classList.add('hidden');
     if (state.started) {
+      (document.activeElement as any)?.blur?.();
       document.getElementById('lobby')!.classList.add('hidden');
       document.getElementById('game')!.classList.remove('hidden');
       document.getElementById('gameover')!.classList.add('hidden');

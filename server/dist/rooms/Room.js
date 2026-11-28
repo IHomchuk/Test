@@ -88,9 +88,7 @@ class Room {
             cooldown: 0,
         };
         this.tanks.set(playerId, tank);
-        if (this.playerCount === 2) {
-            this.start();
-        }
+        this.start();
         return tank;
     }
     removePlayer(playerId) {

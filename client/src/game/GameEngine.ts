@@ -68,12 +68,13 @@ export class GameEngine {
   }
 
   update(dt: number) {
-    if (!this.playerId) { console.log('no playerId'); return; }
+    if (!this.playerId) return;
     const myTank = this.tanks.get(this.playerId);
-    if (!myTank || !myTank.alive) { console.log('no tank', this.playerId); return; }
+    if (!myTank || !myTank.alive) return;
 
     const sendInput = (window as any).__sendInput;
-    if (sendInput) sendInput(this.playerId, this.input);
+    if (!sendInput) return;
+    sendInput(this.playerId, this.input.input);
   }
 
   render() {

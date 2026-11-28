@@ -7,8 +7,8 @@ const engine = new GameEngine(canvas);
 
 const socket = initNetwork(engine);
 
-(window as any).__sendInput = (tankId: string, input: { up: boolean; down: boolean; left: boolean; right: boolean; shoot: boolean }) => {
-  socket.emit('input', { tankId, input });
+(window as any).__sendInput = (tankId: string, inputState: { up: boolean; down: boolean; left: boolean; right: boolean; shoot: boolean }) => {
+  socket.emit('input', { tankId, input: inputState });
 };
 
 window.addEventListener('beforeunload', () => {

@@ -23,6 +23,7 @@ io.on('connection', (socket) => {
     let currentRoom = null;
     let playerId = null;
     socket.on('join', (payload) => {
+        console.log('join', payload);
         const { roomId, nickname } = payload;
         if (!nickname || nickname.length > 12) {
             socket.emit('error', 'Некорректный никнейм');
@@ -42,6 +43,9 @@ io.on('connection', (socket) => {
         const room = roomManager.get(currentRoom);
         if (!room)
             return;
+        if (payload.input.up || payload.input.down || payload.input.left || payload.input.right || payload.input.shoot) {
+            console.log('input', playerId, payload.input);
+        }
         room.setInput(playerId, payload.input);
     });
     socket.on('ready', () => {

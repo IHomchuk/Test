@@ -99,9 +99,7 @@ export class Room {
     };
     this.tanks.set(playerId, tank);
 
-    if (this.playerCount === 2) {
-      this.start();
-    }
+    this.start();
     return tank;
   }
 

@@ -19,11 +19,6 @@ npm install
 npm run dev   # http://localhost:5173
 ```
 
-Или через Docker:
-```bash
-docker-compose up
-```
-
 ## Управление
 - Стрелки — движение танка
 - Пробел — выстрел

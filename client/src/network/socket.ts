@@ -10,6 +10,7 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   socket.on('joined', (playerId, tanks) => {
     engine.setPlayerId(playerId);
     engine.setTanks(tanks);
+    alert(`ID кімнати: ${engine.roomId}`);
     document.getElementById('menu')!.classList.add('hidden');
     document.getElementById('lobby')!.classList.remove('hidden');
     document.getElementById('lobbyRoom')!.textContent = engine.roomId;
@@ -19,9 +20,17 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   socket.on('state', (state) => {
     engine.applyState(state);
     document.getElementById('menu')!.classList.add('hidden');
-    document.getElementById('lobby')!.classList.add('hidden');
-    document.getElementById('game')!.classList.remove('hidden');
-    document.getElementById('gameover')!.classList.add('hidden');
+    if (state.started) {
+      document.getElementById('lobby')!.classList.add('hidden');
+      document.getElementById('game')!.classList.remove('hidden');
+      document.getElementById('gameover')!.classList.add('hidden');
+    } else {
+      document.getElementById('lobby')!.classList.remove('hidden');
+      document.getElementById('game')!.classList.add('hidden');
+      document.getElementById('gameover')!.classList.add('hidden');
+      document.getElementById('lobbyRoom')!.textContent = engine.roomId;
+      document.getElementById('lobbyNick')!.textContent = engine.nickname;
+    }
   });
 
   socket.on('event', (payload) => {

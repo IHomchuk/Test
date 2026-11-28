@@ -29,8 +29,10 @@ function startGameLoop() {
 
 document.getElementById('btnCreate')!.addEventListener('click', () => {
   const nick = (document.getElementById('nick') as HTMLInputElement).value.trim() || 'Игрок';
-  const roomId = (document.getElementById('roomId') as HTMLInputElement).value.trim() || null;
-  socket.emit('join', { roomId: roomId || `room_${Math.random().toString(36).slice(2, 6)}`, nickname: nick });
+  const roomId = (document.getElementById('roomId') as HTMLInputElement).value.trim() || `room_${Math.random().toString(36).slice(2, 6)}`;
+  engine.setNickname(nick);
+  engine.roomId = roomId;
+  socket.emit('join', { roomId, nickname: nick });
 });
 
 document.getElementById('btnJoin')!.addEventListener('click', () => {
@@ -40,6 +42,8 @@ document.getElementById('btnJoin')!.addEventListener('click', () => {
     document.getElementById('status')!.textContent = 'Введите ID комнаты';
     return;
   }
+  engine.setNickname(nick);
+  engine.roomId = roomId;
   socket.emit('join', { roomId, nickname: nick });
 });
 
@@ -58,5 +62,7 @@ document.getElementById('btnMenu')!.addEventListener('click', () => {
   hideAll();
   document.getElementById('menu')!.classList.remove('hidden');
 });
+
+startGameLoop();
 
 export {};

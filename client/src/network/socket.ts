@@ -1,5 +1,5 @@
 import { GameEngine } from '../game/GameEngine';
-import { showGameOver } from '../ui';
+import { showGameOver, updateHUD } from '../ui';
 import { io, Socket } from 'socket.io-client';
 import { ServerToClientEvents, ClientToServerEvents } from '../protocol';
 
@@ -21,6 +21,8 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
 
   socket.on('state', (state) => {
     engine.applyState(state);
+    const myTank = state.tanks.find((t) => t.id === engine.playerId);
+    updateHUD(myTank ? myTank.hp : 0, 0);
     document.getElementById('menu')!.classList.add('hidden');
     if (state.started) {
       if (engine.gameOver) {

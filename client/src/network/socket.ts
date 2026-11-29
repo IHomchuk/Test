@@ -22,17 +22,19 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   socket.on('state', (state) => {
     engine.applyState(state);
     const myTank = state.tanks.find((t) => t.id === engine.playerId);
-    updateHUD(myTank ? myTank.hp : 0, 0);
+    console.log('client hp', myTank?.hp, 'playerId', engine.playerId);
+    updateHUD(myTank ? myTank.hp : 0, state.scores[engine.playerId ?? ''] ?? 0);
     document.getElementById('menu')!.classList.add('hidden');
     if (state.started) {
-      if (engine.gameOver) {
-        showGameOver();
-        return;
-      }
+      engine.gameOver = false;
       (document.activeElement as any)?.blur?.();
       document.getElementById('lobby')!.classList.add('hidden');
       document.getElementById('game')!.classList.remove('hidden');
       document.getElementById('gameover')!.classList.add('hidden');
+      document.getElementById('game')!.style.display = '';
+      document.getElementById('gameover')!.style.display = 'none';
+    } else if (engine.gameOver) {
+      showGameOver();
     } else {
       document.getElementById('lobby')!.classList.remove('hidden');
       document.getElementById('game')!.classList.add('hidden');
@@ -45,6 +47,11 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   socket.on('event', (payload) => {
     console.log('event', payload);
     engine.onEvent(payload);
+    if (payload.type === 'rematch_request') {
+      const msg = document.getElementById('goMsg');
+      if (msg) msg.textContent = 'Соперник просит реванш. Нажмите «Реванш».';
+      showGameOver();
+    }
     if (payload.type === 'round_end') {
       engine.gameOver = true;
       const game = document.getElementById('game')!;

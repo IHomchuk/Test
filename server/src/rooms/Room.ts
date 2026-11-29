@@ -33,6 +33,7 @@ export class Room {
   public bullets = new Map<string, BulletState>();
   public cells: Cell[][] = [];
   public winner: string | null = null;
+  public scores = new Map<string, number>();
   public timer = 0;
   public started = false;
   public tickInterval: NodeJS.Timeout | null = null;
@@ -81,6 +82,7 @@ export class Room {
   addPlayer(playerId: string, nickname: string): TankState | null {
     if (this.playerCount >= 2) return null;
     this.players.set(playerId, { nickname, ready: false });
+    this.scores.set(playerId, this.scores.get(playerId) ?? 0);
 
     const isFirst = this.playerCount === 1;
     const x = isFirst ? 3 * CELL : (MAP_W - 4) * CELL;
@@ -129,6 +131,10 @@ export class Room {
     if (p) p.ready = true;
     if (this.playerCount === 2 && [...this.players.values()].every((p) => p.ready)) {
       this.start();
+    } else {
+      const opponent = [...this.players.keys()].find((id) => id !== playerId);
+      if (opponent) (globalThis as any).__io?.to(opponent).emit('event', { type: 'rematch_request', data: { playerId } });
+      (globalThis as any).__io?.to(this.roomId).emit('state', this.getState());
     }
   }
 
@@ -147,9 +153,9 @@ export class Room {
   }
 
   start() {
-    if (this.started) return;
     this.started = true;
     this.winner = null;
+    this.bullets.clear();
     this.timer = 0;
     this.resetMap();
     const ids = Array.from(this.tanks.keys());
@@ -165,6 +171,7 @@ export class Room {
       tank.alive = true;
       tank.cooldown = 0;
     }
+    console.log('after start hp:', Array.from(this.tanks.values()).map((t) => t.hp));
     this.tickInterval = setInterval(() => this.tick(), 1000 / 30);
   }
 
@@ -239,7 +246,9 @@ export class Room {
             const alive = tanks.filter((t) => t.alive);
             if (alive.length <= 1) {
               this.winner = alive[0]?.id || null;
+              this.started = false;
               this.stopTick();
+              if (this.winner) this.scores.set(this.winner, (this.scores.get(this.winner) ?? 0) + 1);
               this.broadcastEvent('round_end', { winner: this.winner });
             }
           }
@@ -269,7 +278,7 @@ export class Room {
 
   private broadcastEvent(type: string, data: any) {
     const io = getIO();
-    if (io) io.to(this.roomId).emit('event', { type, data });
+    if (io) io.to(this.roomId).emit('event', { type: type as any, data });
   }
 
   getState(): GameState {
@@ -283,6 +292,7 @@ export class Room {
       winner: this.winner,
       timer: this.timer,
       started: this.started,
+      scores: Object.fromEntries(this.scores),
     };
   }
 

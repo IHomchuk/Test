@@ -56,7 +56,8 @@ document.getElementById('btnLeave')!.addEventListener('click', () => {
 });
 document.getElementById('btnRematch')!.addEventListener('click', () => {
   socket.emit('ready');
-  document.getElementById('gameover')!.classList.add('hidden');
+  const msg = document.getElementById('goMsg')!;
+  msg.textContent = 'Ожидание соперника...';
 });
 document.getElementById('btnMenu')!.addEventListener('click', () => {
   socket.emit('leave');

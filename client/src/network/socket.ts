@@ -1,5 +1,5 @@
 import { GameEngine } from '../game/GameEngine';
-import { showGameOver, updateHUD } from '../ui';
+import { showGameOver, updateHUD, showMenu } from '../ui';
 import { io, Socket } from 'socket.io-client';
 import { ServerToClientEvents, ClientToServerEvents } from '../protocol';
 
@@ -9,7 +9,6 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   }) as Socket<ServerToClientEvents, ClientToServerEvents>;
 
   socket.on('joined', (playerId, tanks) => {
-    console.log('joined', playerId);
     engine.setPlayerId(playerId);
     engine.gameOver = false;
     engine.setTanks(tanks);
@@ -22,7 +21,6 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   socket.on('state', (state) => {
     engine.applyState(state);
     const myTank = state.tanks.find((t) => t.id === engine.playerId);
-    console.log('client hp', myTank?.hp, 'playerId', engine.playerId);
     updateHUD(myTank ? myTank.hp : 0, state.scores[engine.playerId ?? ''] ?? 0);
     document.getElementById('menu')!.classList.add('hidden');
     if (state.started) {
@@ -45,12 +43,14 @@ export function initNetwork(engine: GameEngine): Socket<ServerToClientEvents, Cl
   });
 
   socket.on('event', (payload) => {
-    console.log('event', payload);
     engine.onEvent(payload);
     if (payload.type === 'rematch_request') {
       const msg = document.getElementById('goMsg');
       if (msg) msg.textContent = 'Соперник просит реванш. Нажмите «Реванш».';
       showGameOver();
+    }
+    if (payload.type === 'opponent_left') {
+      showMenu();
     }
     if (payload.type === 'round_end') {
       engine.gameOver = true;

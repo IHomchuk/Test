@@ -173,7 +173,6 @@ export class Room {
       tank.alive = true;
       tank.cooldown = 0;
     }
-    console.log('after start hp:', Array.from(this.tanks.values()).map((t) => t.hp));
     this.tickInterval = setInterval(() => this.tick(), 1000 / 30);
   }
 

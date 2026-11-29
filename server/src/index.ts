@@ -57,7 +57,10 @@ io.on('connection', (socket) => {
   socket.on('leave', () => {
     if (!currentRoom || !playerId) return;
     const room = roomManager.get(currentRoom);
-    if (room) room.removePlayer(playerId);
+    if (room) {
+      (globalThis as any).__io?.to(currentRoom).emit('event', { type: 'opponent_left', data: {} });
+      room.removePlayer(playerId);
+    }
     socket.leave(currentRoom);
     currentRoom = null;
     playerId = null;

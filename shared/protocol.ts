@@ -57,7 +57,7 @@ export interface PlayerJoin {
 
 export interface ServerToClientEvents {
   'state': (state: GameState) => void;
-  'event': (payload: { type: 'hit' | 'destroy' | 'spawn' | 'round_end' | 'rematch_request', data: any }) => void;
+  'event': (payload: { type: 'hit' | 'destroy' | 'spawn' | 'round_end' | 'rematch_request' | 'opponent_left', data: any }) => void;
   'error': (message: string) => void;
   'joined': (playerId: string, tanks: TankState[]) => void;
 }

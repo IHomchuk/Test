@@ -153,6 +153,8 @@ export class Room {
   }
 
   start() {
+    if (this.started) return;
+    for (const p of this.players.values()) p.ready = false;
     this.started = true;
     this.winner = null;
     this.bullets.clear();
